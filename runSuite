@@ -1,0 +1,195 @@
+#!/bin/bash
+
+
+
+# first, let's make sure that the user input the correct number of
+# arguments 
+# if the number of arguments inputted to the currently-running script
+# isn't 2 (less than or greater than 2) then we want to return an error
+# message and abort the script 
+# we can do this with an if statement
+# then we have...
+# if # arguments in currently-running script ${#} is not 2...
+if [ ${#} -ne 2 ]; then
+    # then print an error message and abort
+    echo "Error Occurred: Incorrect number of arguments" >&2
+    # after printing error message and aborting, return non-zero exit status
+    exit 1
+# end the if statement
+fi
+
+
+
+# likewise, we also need to check if the file doesn't exist
+# so we can check if the file doesn't exist
+# if the file doesn't exist
+if [ ! -e $1 ]; then 
+    # then print an error message and abort
+    echo "Error Occurred: File does not exist" >&2
+    # after printing error message and aborting, return non-zero exit status
+    exit 1
+# end the if statement 
+fi 
+
+
+
+# likewise, we also want to check that the file exists and is readable
+# so we can check if the file is readable
+# if the file exists but isn't readable
+if [ ! -r $1 ]; then
+    # then print an error message and abort
+    echo "Error Occurred: File not readable" >&2
+    # after printing error message and aborting, return non-zero exit status
+    exit 1
+# end the if statement
+fi 
+
+
+
+# now, we can check if the file doesn't exist or if it isn't readable
+# if the file doesn't exist or it isn't readable
+if [ ! -e $1 ] || [ ! -r $1 ]; then 
+    # then print an error message and abort
+    echo "Error Occurred: File does not exist OR is not readable" >&2
+    # after printing error message and aboring, return non-zero exist status
+    exit 1
+# end the if statement
+fi 
+
+
+
+# now, let's go through all the test files and check for different errors 
+# that could occur
+# these potential errors include...
+#   out file does not exist
+#   out file exists but not readable
+#   out file doesn't exist or isn't readable
+#   argument file not readable
+# we can check all files have these using a for loop
+for testfile in $(cat $1); do 
+    # if the .out file does not exist
+    if [ ! -e ${testfile}.out ]; then 
+        # then print an error message and abort
+        echo "Error Occurred: .out file not executable" >&2
+        # after printing error message and aborting, return non-zero exit status
+        exit 1
+    # end the if statement
+    fi 
+
+    # if the .out file exists but isn't readable
+    if [ ! -r ${testfile}.out ]; then 
+        # then print an error message and abort
+        echo "Error Occurred: .out file is not readable" >&2
+        # after printing error message and aboring, return non-zero exit status
+        exit 1
+    # end the if statement
+    fi 
+
+    # if .out file doesn't exist or isn't readable
+    if [ ! -e ${testfile}.out ] || [ ! -r ${testfile}.out ]; then 
+        # then print an error message and abort
+        echo "Error Occurred: .out file does not exist OR is not readable" >&2
+        # after printing error message and aborting, return non-zero exit status
+        exit 1
+    # end the if statement
+    fi 
+
+
+    # after checking for possible errors, let's create a temporary file
+    tempfile=$(mktemp /tmp/actualfile.XXX)
+
+
+    # now we need to check if there is a .in file
+    # first let's assume that the .in file doesn't exist
+    # if .in doesn't exist
+    if [ ! -r ${testfile}.in ]; then
+        # again, we need to check if .args exists
+        # if .args does not exist
+        if [ ! -r ${testfile}.args ]; then 
+            # then put output of function to tempfile
+            $2 > ${tempfile}
+
+        # if .args does exist
+        elif [ -r ${testfile}.args ]; then 
+            # then run arg 2 in function and output to tempfile
+            $2 $(cat ${testfile}.args) > ${tempfile}
+        
+        # end of if statements
+        fi 
+
+    # if .in does exist
+    elif [ -r ${testfile}.in ]; then 
+        # again, we need to check if .args exists
+        # if .args does not exist
+        if [ ! -r ${testfile}.args ]; then 
+            # then run .in in program and output result to tempfile
+            $2 < ${testfile}.in > ${tempfile}
+        
+        # if .args exists
+        elif [ -r ${testfile}.args ]; then 
+            # then run .args and .in in program and output result to tempfile
+            $2 $(cat ${testfile}.args) < ${testfile}.in > ${tempfile}
+
+        # end of if statements
+        fi 
+    
+    # end of if statements
+    fi 
+
+
+    # now we can compare the files
+    # we are comparing the tempfile to .out
+    # note that we need to use -s to silence any errors that could arise
+    #   one instance would be if the file is empty and attempting to compare
+    # so we want to compare the .out file to the tempfile
+    cmp -s ${testfile}.out ${tempfile}
+
+
+    # note that after comparing the files
+    # if they were the same (no differences), then it would return exit code 0
+    # so we need to check if there were differences or not between the files
+    # if they're different, then the compare command won't return 0
+    if [ ${?} -ne 0 ]; then
+        # then print the name of the test that failed / wasn't the same
+        echo "Test failed: ${testfile}"
+
+        # print what was inputted into arg if file exists
+        echo "Args:"
+        # we also need to check for a case
+        #   if .args exists and is readable
+        # if .args exists and is readable
+        if [ -r ${testfile}.args ]; then 
+            # print .args of testfile
+            cat ${testfile}.args 
+        # end of if statement
+        fi 
+
+        # we also need to print the input if the file exists
+        echo "Input:"
+        # we also need to check for a case
+        #   if .in exists and is readable
+        # if .in exists and is readable
+        if [ -r ${testfile}.in ]; then 
+            # print .in of testfile
+            cat ${testfile}.in 
+        # end of if statement
+        fi 
+
+        # print the correct output
+        echo "Expected:"
+        cat ${testfile}.out 
+
+        # print the value produced
+        echo "Actual:"
+        cat ${tempfile} 
+    
+    # end the if statement
+    fi 
+
+
+    # finally, we need to remove the tempfile
+    rm ${tempfile}
+
+# end the loop
+done 
+    

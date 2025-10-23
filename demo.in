@@ -1,0 +1,46 @@
+h
+c
+c
+c
+deck
+play 7S
+play 7D
+play 5C
+play 4C
+play 9C
+play KD
+play 9S
+play TS
+play QS
+play 3D
+play 3H
+play 2H
+play AD
+play 7D
+play TD
+discard AS
+play 7S
+play 2S
+discard 2S
+discard 2D
+discard 3S
+discard 4C
+discard 4S
+discard 6D
+discard 7C
+discard 9C
+discard 9H
+discard QH
+play 7S
+play JD
+discard 7S
+discard JD
+play 7D
+play 6S
+play 5H
+discard AH
+discard 6C
+discard 8D
+discard 9D
+play 9C
+ragequit

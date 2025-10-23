@@ -1,0 +1,74 @@
+#!/bin/bash
+
+
+
+# first, let's make sure that the user input the correct number of
+# arguments 
+# if the number of arguments inputted to the currently-running script
+# isn't 2 (less than or greater than 2) then we want to return an error
+# message and abort the script 
+# we can do this with an if statement
+# then we have...
+# if # arguments in currently-running script ${#} is not 2...
+if [ ${#} -ne 2 ]; then
+    # then print an error message and abort
+    echo "Error Occurred: Incorrect number of arguments" >&2
+    # after printing error message and aborting, return non-zero exit status
+    exit 1
+# end the if statement
+fi
+
+
+
+
+# now that we've dealt with the an invalid argument supplied,
+# let's go through all the test files (with a for loop)
+# for all files we need to check...
+#   does the .in exist and is it readable
+# we can go through all the test files with a for loop
+# note that the testfiles are the first argument ($1)
+# go through all the tests in the script
+for testfile in $(cat "$1"); do 
+
+    # we need to check if the .in file exists and is readable or not
+    # if .in file does not exist and/or is not readable
+    if [ ! -r ${testfile}.in ]; then 
+        # now we need to check if the .args file exists/readable or not
+        # if .args file does not exist/readable
+        if [ ! -r ${testfile}.args ]; then 
+            # run program and put output in .out
+            $2 > ${testfile}.out 
+        
+        # if .args file does exist/readable
+        elif [ -r ${testfile}.args ]; then 
+            # then put .args into program and put output in .out
+            $2 $(cat ${testfile}.args) > ${testfile}.out 
+        
+        # end the if statements
+        fi 
+
+    
+    # now, we need to check if the .in file exists and/or readable
+    elif [ -r ${testfile}.in ]; then 
+        # now we need to check if the .args file exists/readable or not
+        # if .args does exist/readable
+        if [ -r ${testfile}.args ]; then 
+            # then take .in, run program arg and output to .out
+            $2 $(cat ${testfile}.args) < ${testfile}.in > ${testfile}.out 
+        
+        # if .args file does not exist/readable        
+        elif [ ! -r ${testfile}.args ]; then 
+            # then put all input in .in and output to .out 
+            $2 < ${testfile}.in > ${testfile}.out 
+        
+        # end the if statements
+        fi 
+
+    # end the if statements
+    fi 
+
+
+# end the loop
+done 
+
+
